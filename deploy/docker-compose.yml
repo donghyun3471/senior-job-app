@@ -1,0 +1,22 @@
+services:
+  mongodb:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.backend
+    ports:
+      - "8000:8000"
+    environment:
+      - MONGODB_URI=mongodb://mongodb:27017/senior_job_portal
+      - DATABASE_NAME=senior_job_portal
+    depends_on:
+      - mongodb
+
+volumes:
+  mongodb_data:
