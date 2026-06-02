@@ -1,12 +1,7 @@
 from fastapi import APIRouter
-from app.services.job_service import get_jobs, get_job_by_id
+from app.database.mongodb import get_database
 
-router = APIRouter()
+router = APIRouter(prefix="/api/jobs", tags=["jobs"])
 
-@router.get("")
-def list_jobs(region: str | None = None):
-    return get_jobs(region=region)
-
-@router.get("/{job_id}")
-def detail_job(job_id: str):
-    return get_job_by_id(job_id)
+db = get_database()
+jobs_collection = db["jobs"]
