@@ -1,6 +1,6 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
 import HomeScreen from "../screens/HomeScreen";
-import DetailScreen from "../screens/DetailScreen";
+import JobDetailScreen from "../screens/JobDetailScreen";
 
 export type RootStackParamList = {
   Home: undefined;
@@ -19,7 +19,7 @@ export default function AppNavigator() {
       />
       <Stack.Screen
         name="Detail"
-        component={DetailScreen}
+        component={JobDetailScreen}
         options={{ title: "상세 정보" }}
       />
     </Stack.Navigator>
