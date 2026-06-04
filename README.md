@@ -14,37 +14,41 @@ Senior Job Portal은 여러 기관과 사이트에 흩어져 있는 노인 일�
 
 - Language: TypeScript
 - Framework: React Native
-- 개발 방식: Expo 또는 React Native CLI 확장 가능
+- 개발 방식: Expo
 
 ### Backend
 
 - Language: Python
-- Framework: FastAPI 또는 Flask
-- 권장 시작 방식: FastAPI
-  - REST API 구현이 간단함
-  - Swagger 기반 API 문서 자동 생성 가능
-  - 검색/필터 API 구현에 적합함
+- Framework: FastAPI
+- DB Driver: Motor (비동기 MongoDB 드라이버)
+- HTTP Client: httpx (공공 API 비동기 호출)
+- 서버: Uvicorn
 
 ### Database
 
 - MongoDB
-- Python Driver: PyMongo 또는 Motor
+- Python Driver: Motor (AsyncIOMotorClient)
+
+### 공공 API (상업적 이용 가능 ✅)
+
+| API | 제공기관 | 용도 |
+|-----|--------|------|
+| 100세누리 구인정보 (SenuriService) | 한국노인인력개발원 | 채용공고 목록/상세 |
+| 자립형일자리 모집공고 (JobBsnInfoService) | 한국노인인력개발원 | 자립형 일자리 모집공고 목록/상세 |
 
 ## 주요 기능
 
-- 노인 일자리 정보 통합 조회
+- 노인 일자리 정보 통합 조회 (공공 API 2종 연동)
 - 지역별 일자리 검색
 - 근무 시간, 급여, 업무 유형별 필터링
 - 일자리 상세 정보 확인
-- 관심 일자리 저장
+- 관심 일자리 저장 / 조회 / 삭제 (MongoDB)
 - 고령자 친화 UI 제공
   - 큰 글씨
   - 단순한 화면 구성
   - 명확한 버튼
   - 쉬운 검색 흐름
 - 관리자용 일자리 등록 및 수정 기능
-- MongoDB 기반 일자리 데이터 관리
-- 공공데이터 및 외부 일자리 정보 연동 확장 가능
 
 ## 프로젝트 구조
 
@@ -53,7 +57,7 @@ senior-job-portal/
 ├── README.md
 ├── LICENSE
 ├── .gitignore
-├── .env.example
+├── .env.example           # 환경 변수 템플릿 (git 공유용)
 │
 ├── docs/
 │   ├── project-overview.md
@@ -76,12 +80,22 @@ senior-job-portal/
 │
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
-│   │   ├── config.py
-│   │   ├── routes/
-│   │   ├── services/
-│   │   ├── models/
+│   │   ├── main.py            # FastAPI 앱 진입점, CORS 설정
+│   │   ├── config.py          # 환경 변수 통합 관리
 │   │   ├── database/
+│   │   │   └── mongodb.py     # Motor 비동기 MongoDB 연결
+│   │   ├── routes/
+│   │   │   ├── job_routes.py      # /api/jobs — 100세누리 구인정보
+│   │   │   ├── bsn_routes.py      # /api/bsn  — 자립형일자리 모집공고
+│   │   │   ├── user_routes.py     # /api/users — 관심 일자리 저장/조회/삭제
+│   │   │   └── admin_routes.py    # /api/admin — 관리자 기능
+│   │   ├── services/
+│   │   │   ├── job_service.py     # 100세누리 API 호출 + XML 파싱
+│   │   │   ├── bsn_service.py     # 자립형일자리 API 호출 + XML 파싱
+│   │   │   └── user_service.py    # 관심 일자리 비즈니스 로직
+│   │   ├── schemas/
+│   │   │   ├── job_model.py
+│   │   │   └── user_model.py
 │   │   └── utils/
 │   ├── requirements.txt
 │   └── README.md
@@ -93,50 +107,48 @@ senior-job-portal/
 └── deploy/
 ```
 
-## 폴더 역할
+## API 엔드포인트
 
-### frontend
+### 채용정보 (100세누리)
+```http
+GET /api/jobs/                        # 채용공고 목록 (title, empType, workPlace 필터)
+GET /api/jobs/{job_id}                # 채용공고 상세
+```
 
-React Native와 TypeScript 기반 모바일 앱 코드가 위치합니다.
+### 자립형일자리 모집공고
+```http
+GET /api/bsn/                         # 모집공고 목록
+GET /api/bsn/{bsn_id}                 # 모집공고 상세
+```
 
-- `screens/`: 앱 화면 단위 컴포넌트
-- `components/`: 재사용 가능한 UI 컴포넌트
-- `navigation/`: 화면 이동 구조
-- `services/`: 백엔드 API 호출 함수
-- `hooks/`: 커스텀 훅
-- `types/`: TypeScript 타입 정의
-- `utils/`: 공통 유틸 함수
+### 관심 일자리 (MongoDB)
+```http
+POST   /api/users/{user_id}/saved-jobs            # 관심 일자리 저장
+GET    /api/users/{user_id}/saved-jobs            # 관심 일자리 목록 조회
+DELETE /api/users/{user_id}/saved-jobs/{job_id}   # 관심 일자리 삭제
+```
 
-### backend
+### 관리자
+```http
+POST /api/admin/jobs                  # 일자리 등록
+```
 
-Python 기반 API 서버 코드가 위치합니다.
+## 데이터베이스 구조
 
-- `main.py`: 서버 진입점
-- `routes/`: API 라우터
-- `services/`: 비즈니스 로직
-- `models/`: 데이터 모델 또는 스키마
-- `database/`: MongoDB 연결 관리
-- `utils/`: 공통 유틸 함수
+### saved_jobs 컬렉션 (관심 일자리)
 
-### data
+```json
+{
+  "_id": "ObjectId",
+  "user_id": "user_123",
+  "job_id": "KJAX002606020006",
+  "source": "senuri",
+  "saved_at": "2026-06-04T11:00:00Z",
+  "job_data": { "채용공고 원본 데이터 스냅샷" }
+}
+```
 
-외부에서 수집한 원본 데이터와 정제 데이터를 저장합니다.
-
-- `raw/`: 원본 데이터
-- `processed/`: 정제된 데이터
-- `sample/`: 개발 및 테스트용 샘플 데이터
-
-### scripts
-
-데이터 수집, 정제, MongoDB 적재 스크립트를 저장합니다.
-
-### docs
-
-서비스 기획, API 명세, DB 구조 등 문서 파일을 저장합니다.
-
-## 데이터베이스 구조 예시
-
-### jobs 컬렉션
+### jobs 컬렉션 (참고용)
 
 ```json
 {
@@ -155,29 +167,6 @@ Python 기반 API 서버 코드가 위치합니다.
 }
 ```
 
-### users 컬렉션
-
-```json
-{
-  "_id": "ObjectId",
-  "name": "홍길동",
-  "age": 67,
-  "region": "서울특별시 강북구",
-  "savedJobs": ["job_id_1", "job_id_2"],
-  "createdAt": "2026-06-01"
-}
-```
-
-## API 예시
-
-```http
-GET /api/jobs
-GET /api/jobs?region=서울특별시
-GET /api/jobs/{job_id}
-POST /api/users/{user_id}/saved-jobs
-POST /api/admin/jobs
-```
-
 ## 실행 방법
 
 ### 1. 저장소 클론
@@ -187,19 +176,29 @@ git clone https://github.com/your-username/senior-job-portal.git
 cd senior-job-portal
 ```
 
-### 2. 백엔드 실행
+### 2. 환경 변수 설정
+
+```bash
+cp .env.example .env
+# .env 파일을 열어 발급받은 API 키와 MongoDB URI를 입력
+```
+
+### 3. 백엔드 실행
 
 ```bash
 cd backend
 python -m venv venv
-source venv/bin/activate
+source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Flask로 변경하여 사용할 경우 `app/main.py`의 FastAPI 서버 구조를 Flask 앱 구조로 바꾸면 됩니다.
+서버 실행 후 아래 주소에서 API를 확인할 수 있습니다:
 
-### 3. 프론트엔드 실행
+- API 문서 (Swagger): http://localhost:8000/docs
+- API 문서 (ReDoc): http://localhost:8000/redoc
+
+### 4. 프론트엔드 실행
 
 ```bash
 cd frontend
@@ -207,12 +206,26 @@ npm install
 npx expo start
 ```
 
-## 환경 변수 예시
+## 환경 변수
+
+`.env.example`을 복사하여 `.env`로 만든 후 값을 채워주세요.
 
 ```env
+# 공공 API (한국노인인력개발원) - data.go.kr에서 발급
+SENURI_API_KEY=your-api-key
+SENURI_JOB_API_URL=https://apis.data.go.kr/B552474/SenuriService
+SENURI_BSN_API_URL=https://apis.data.go.kr/B552474/JobBsnInfoService
+
+# MongoDB
 MONGODB_URI=mongodb://localhost:27017/senior_job_portal
 DATABASE_NAME=senior_job_portal
+
+# 서버
 API_PORT=8000
+ALLOWED_ORIGINS=http://localhost:3000,http://localhost:8081
+
+# 환경 구분
+APP_ENV=development
 ```
 
 ## 핵심 사용자
@@ -233,8 +246,7 @@ API_PORT=8000
 
 ## 향후 개발 계획
 
-- 공공데이터 API 연동
-- 복지관 및 시니어클럽 채용 정보 크롤링
+- 공공데이터 API 추가 연동
 - 사용자 위치 기반 일자리 추천
 - 음성 안내 기능 추가
 - 지도 연동

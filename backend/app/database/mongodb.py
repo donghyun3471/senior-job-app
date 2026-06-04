@@ -1,10 +1,12 @@
 # backend/app/database/mongodb.py
-# 몽고디비에 실제 연결을 실행하는 코드
-from pymongo import MongoClient
+# Motor(비동기 MongoDB 드라이버)를 사용하여 FastAPI async 라우터와 호환
+from motor.motor_asyncio import AsyncIOMotorClient
 from app.config import MONGODB_URI, DATABASE_NAME
 
-client = MongoClient(MONGODB_URI)  #db서버 연결 객체(client) 생성
-db = client[DATABASE_NAME] #생성된 서버연결 객체에서 데이터베이스 선택하여 db객체 생성
+# Motor 클라이언트: 생성 자체는 동기, 실제 DB 작업은 await로 처리
+client = AsyncIOMotorClient(MONGODB_URI)
+db = client[DATABASE_NAME]
 
 def get_database():
+    """DB 객체 반환 — 라우터/서비스에서 import하여 사용"""
     return db
