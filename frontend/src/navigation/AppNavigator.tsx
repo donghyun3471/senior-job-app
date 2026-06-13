@@ -1,10 +1,11 @@
 import { createNativeStackNavigator } from "@react-navigation/native-stack";
+import type { Job } from "../data/jobs";
 import HomeScreen from "../screens/HomeScreen";
 import JobDetailScreen from "../screens/JobDetailScreen";
 
 export type RootStackParamList = {
   Home: undefined;
-  Detail: { jobId: number };
+  Detail: { job: Job };
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();

@@ -8,21 +8,11 @@ import {
 } from "react-native";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { RootStackParamList } from "../navigation/AppNavigator";
-import { JOBS } from "../data/jobs";
 
 type Props = NativeStackScreenProps<RootStackParamList, "Detail">;
 
-export default function DetailScreen({ route }: Props) {
-  const { jobId } = route.params;
-  const job = JOBS.find((j) => j.id === jobId);
-
-  if (!job) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.title}>공고를 찾을 수 없습니다.</Text>
-      </View>
-    );
-  }
+export default function JobDetailScreen({ route }: Props) {
+  const { job } = route.params;
 
   const onApply = async () => {
     const url = job.sourceUrl;
@@ -38,17 +28,14 @@ export default function DetailScreen({ route }: Props) {
     <View style={styles.container}>
       <Text style={styles.title}>{job.title}</Text>
       <Text style={styles.location}>📍 {job.location}</Text>
-
       <View style={styles.infoBox}>
-        <Row label="급여" value={job.pay} />
-        <Row label="근무" value={job.workDays} />
+        <Row label="고용형태" value={job.pay} />
+        <Row label="접수방법" value={job.workDays} />
         <Row label="나이" value={job.ageLimit} />
       </View>
-
       <Text style={styles.desc}>{job.description}</Text>
-
       <TouchableOpacity style={styles.applyBtn} onPress={onApply}>
-        <Text style={styles.applyText}>공고 사이트에 지원하기</Text>
+        <Text style={styles.applyText}>공고 사이트에서 지원하기</Text>
       </TouchableOpacity>
     </View>
   );

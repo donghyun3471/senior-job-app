@@ -1,6 +1,6 @@
 // 공고 하나의 형식 (프론트 화면이 쓰는 모양)
 export type Job = {
-  id: number;
+  id: string;
   title: string;
   location: string;
   sido: string;

@@ -99,7 +99,7 @@ export default function HomeScreen({ navigation }: Props) {
 
       <FlatList
         data={filtered}
-        keyExtractor={(item) => String(item.id)}
+        keyExtractor={(item, index) => `${item.id}-${index}`}
         contentContainerStyle={{ padding: 16 }}
         ListEmptyComponent={
           <View style={styles.empty}>
