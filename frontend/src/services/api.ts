@@ -43,7 +43,7 @@ function toJob(s: ServerJob): Job {
     workDays: s.acptMthd ?? '',        // 접수방법
     ageLimit: '무관',
     description: `${s.oranNm ?? ''}에서 모집하는 공고입니다. (접수상태: ${s.deadline ?? ''})`,
-    sourceUrl: 'https://www.seniorro.or.kr',
+    sourceUrl: `https://www.work.go.kr/empInfo/empInfoSrch/detail/empDetailAuthView.do?wantedAuthNo=${s.jobId}`,
   };
 }
 
