@@ -59,7 +59,7 @@ async def fetch_job_list(
     url = f"{SENURI_JOB_API_URL}/getJobList"
 
     async with httpx.AsyncClient(timeout=10.0) as client:
-        response = client.get(url, params=params)
+        response = await client.get(url, params=params)
         response.raise_for_status()
 
     root = ET.fromstring(response.text)
@@ -83,16 +83,10 @@ async def fetch_job_list(
 async def fetch_job_info(recrtPblntSn: str) -> dict:
     """
     100세누리 채용공고 상세 조회
-    
-    Args:
-        recrtPblntSn : 채용공고 ID
-    
-    Returns:
-        채용공고 상세 정보 dict
     """
     params = {
         "serviceKey": SENURI_API_KEY,
-        "recrtPblntSn": recrtPblntSn,
+        "jobId": recrtPblntSn,
     }
 
     url = f"{SENURI_JOB_API_URL}/getJobInfo"
