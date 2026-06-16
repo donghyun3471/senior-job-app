@@ -35,7 +35,7 @@ export default function JobDetailScreen({ route }: Props) {
       </View>
       <Text style={styles.desc}>{job.description}</Text>
       <TouchableOpacity style={styles.applyBtn} onPress={onApply}>
-        <Text style={styles.applyText}>공고 사이트에서 지원하기</Text>
+        <Text style={styles.applyText}>채용 정보 보기</Text>
       </TouchableOpacity>
     </View>
   );
