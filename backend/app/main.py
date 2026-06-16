@@ -1,5 +1,5 @@
 """
-FastAPI 앱 진입점
+FastAPI 앱 진입점 (MongoDB 연동 및 핫리로드 트리거)
 - lifespan: 서버 시작 시 로깅 설정 → 인덱스 생성 → 즉시 동기화 → 스케줄러 등록
 - CORS 설정
 - 라우터 등록
@@ -18,6 +18,7 @@ from app.routes.job_routes import router as job_router
 from app.routes.user_routes import router as user_router
 from app.routes.admin_routes import router as admin_router
 from app.routes.bsn_routes import router as bsn_router
+from app.routes.auth_routes import router as auth_router
 from app.config import ALLOWED_ORIGINS, APP_ENV
 from app.scheduler import start_scheduler, stop_scheduler, run_daily_sync
 from app.database.mongodb import ping_db, ensure_indexes
@@ -85,6 +86,7 @@ app.include_router(job_router,   prefix="/api/jobs",  tags=["jobs"])
 app.include_router(user_router,  prefix="/api/users", tags=["users"])
 app.include_router(admin_router, prefix="/api/admin", tags=["admin"])
 app.include_router(bsn_router,   prefix="/api/bsn",   tags=["bsn"])
+app.include_router(auth_router,  prefix="/api/auth",  tags=["auth"])
 
 
 # ─── 헬스체크 ─────────────────────────────────────────────────────────────────

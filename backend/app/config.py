@@ -41,4 +41,4 @@ for _key, _val in _REQUIRED.items():
 if SECRET_KEY in ("", "your-secret-key-change-this-in-production") and APP_ENV == "production":
     raise EnvironmentError("[Config] 운영 환경에서 SECRET_KEY를 반드시 변경해야 합니다.")
 elif SECRET_KEY in ("", "your-secret-key-change-this-in-production"):
-    logger.warning("[Config] SECRET_KEY가 기본값입니다. 운영 배포 전 딼드시 변경하세요.")
+    logger.warning("[Config] SECRET_KEY가 기본값입니다. 운영 배포 전 반드시 변경하세요.")

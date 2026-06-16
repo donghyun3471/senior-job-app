@@ -20,17 +20,21 @@ export default function HomeScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchJobs()
-      .then((data) => setRecent(data.slice(0, 5))) // 앞 5개만 미리보기
+    fetchJobs({ pageNo: 1, numOfRows: 5 })
+      .then((res) => setRecent(res.items)) // 앞 5개만 미리보기
       .catch(() => setRecent([]))
       .finally(() => setLoading(false));
   }, []);
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{ padding: 16 }}
-    >
+    <View style={styles.wrapper}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>시니어 채용</Text>
+      </View>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ padding: 16 }}
+      >
       {/* 환영 문구 */}
       <Text style={styles.welcome}>어떤 일을 찾으세요?</Text>
       <Text style={styles.welcomeSub}>직종을 골라보세요</Text>
@@ -77,17 +81,44 @@ export default function HomeScreen({ navigation }: Props) {
               {item.title}
             </Text>
             <Text style={styles.location}>📍 {item.location}</Text>
-            <View style={styles.payBadge}>
-              <Text style={styles.payText}>{item.pay}</Text>
+            <View style={styles.badgeRow}>
+              {item.empType ? (
+                <View style={styles.empBadge}>
+                  <Text style={styles.empText}>{item.empType}</Text>
+                </View>
+              ) : null}
+              {item.pay ? (
+                <View style={[
+                  styles.payBadge,
+                  item.pay.includes("마감") && styles.payBadgeClosed
+                ]}>
+                  <Text style={[
+                    styles.payText,
+                    item.pay.includes("마감") && styles.payTextClosed
+                  ]}>
+                    {item.pay}
+                  </Text>
+                </View>
+              ) : null}
             </View>
           </TouchableOpacity>
         ))
       )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: { flex: 1, backgroundColor: "#fff" },
+  header: {
+    backgroundColor: "#fff",
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: "#e0e0e0",
+  },
+  headerTitle: { fontSize: 24, fontWeight: "bold", color: "#222" },
   container: { flex: 1, backgroundColor: "#fff" },
   welcome: { fontSize: 26, fontWeight: "bold", color: "#222", marginTop: 8 },
   welcomeSub: { fontSize: 16, color: "#888", marginTop: 6 },
@@ -132,6 +163,25 @@ const styles = StyleSheet.create({
     paddingVertical: 5,
     borderRadius: 8,
   },
+  payBadgeClosed: {
+    backgroundColor: "#ffebee",
+  },
   payText: { fontSize: 15, color: "#1b7e3c", fontWeight: "500" },
+  payTextClosed: {
+    color: "#d32f2f",
+  },
+  badgeRow: {
+    flexDirection: "row",
+    gap: 8,
+    alignItems: "center",
+  },
+  empBadge: {
+    alignSelf: "flex-start",
+    backgroundColor: "#e3f2fd",
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 8,
+  },
+  empText: { fontSize: 15, color: "#1976d2", fontWeight: "500" },
   emptyText: { fontSize: 16, color: "#999", marginTop: 16 },
 });

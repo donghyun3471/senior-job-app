@@ -10,6 +10,9 @@ export type Job = {
   ageLimit: string;
   description: string;
   sourceUrl: string;
+  status?: string;
+  isSaved?: boolean;
+  empType?: string;
 };
  
 // 17개 시/도 (지역 필터용)

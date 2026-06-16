@@ -36,7 +36,38 @@ async def get_jobs_from_cache(
     total_count = await collection.count_documents(query)
     skip = (pageNo - 1) * numOfRows
 
-    cursor = collection.find(query, {"_id": 0, "data": 1}).skip(skip).limit(numOfRows)
+    # 접수중(1순위) > 기타 상태(2순위) > 마감/접수마감(3순위) 우선순위 정렬 파이프라인 구성
+    pipeline = [
+        {"$match": query},
+        {
+            "$addFields": {
+                "priority": {
+                    "$cond": {
+                        "if": {"$eq": ["$data.deadline", "접수중"]},
+                        "then": 1,
+                        "else": {
+                            "$cond": {
+                                "if": {
+                                    "$or": [
+                                        {"$eq": ["$data.deadline", "마감"]},
+                                        {"$eq": ["$data.deadline", "접수마감"]},
+                                    ]
+                                },
+                                "then": 3,
+                                "else": 2
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        {"$sort": {"priority": 1, "synced_at": -1, "_id": -1}},
+        {"$skip": skip},
+        {"$limit": numOfRows},
+        {"$project": {"_id": 0, "data": 1}}
+    ]
+
+    cursor = collection.aggregate(pipeline)
     items = []
     async for doc in cursor:
         items.append(doc["data"])

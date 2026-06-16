@@ -5,5 +5,4 @@ motor
 python-dotenv
 pydantic
 httpx
-flask
 apscheduler

@@ -39,6 +39,11 @@ async def ensure_indexes():
         # jobs_cache: job_id 유니크 인덱스
         await db["jobs_cache"].create_index("job_id", unique=True, sparse=True)
 
+        # jobs_cache: 지역 및 제목 검색 성능 향상을 위한 인덱스 추가
+        await db["jobs_cache"].create_index("data.workPlcNm")
+        await db["jobs_cache"].create_index("data.recrtTitle")
+        await db["jobs_cache"].create_index("data.emplymShpNm")
+
         # bsn_cache: bsn_id 유니크 인덱스
         await db["bsn_cache"].create_index("bsn_id", unique=True, sparse=True)
 
@@ -52,6 +57,9 @@ async def ensure_indexes():
 
         # sync_log: synced_at 인덱스 (최신 로그 조회 성능)
         await db["sync_log"].create_index("synced_at")
+
+        # users: username 유니크 인덱스 (중복 가입 방지)
+        await db["users"].create_index("username", unique=True)
 
         logger.info("[DB] 인덱스 생성/확인 완료")
     except Exception as e:

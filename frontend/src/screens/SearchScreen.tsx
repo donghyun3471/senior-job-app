@@ -26,11 +26,14 @@ export default function SearchScreen({ navigation }: Props) {
   };
 
   return (
-    <ScrollView
-      style={styles.container}
-      contentContainerStyle={{ padding: 16 }}
-    >
-      <Text style={styles.title}>공고 검색</Text>
+    <View style={styles.wrapper}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>공고 검색</Text>
+      </View>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ padding: 16 }}
+      >
 
       {/* 검색창 */}
       <View style={styles.searchRow}>
@@ -95,19 +98,22 @@ export default function SearchScreen({ navigation }: Props) {
           ))}
         </View>
       )}
-    </ScrollView>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  title: {
-    fontSize: 24,
-    fontWeight: "bold",
-    color: "#222",
-    marginTop: 8,
-    marginBottom: 16,
+  wrapper: { flex: 1, backgroundColor: "#fff" },
+  header: {
+    backgroundColor: "#fff",
+    paddingHorizontal: 20,
+    paddingVertical: 18,
+    borderBottomWidth: 1,
+    borderBottomColor: "#e0e0e0",
   },
+  headerTitle: { fontSize: 24, fontWeight: "bold", color: "#222" },
+  container: { flex: 1, backgroundColor: "#fff" },
   searchRow: { flexDirection: "row", gap: 8 },
   search: {
     flex: 1,

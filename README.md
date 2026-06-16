@@ -109,6 +109,13 @@ senior-job-portal/
 
 ## API 엔드포인트
 
+### 회원 인증 (JWT)
+```http
+POST /api/auth/register               # 회원가입 (PBKDF2 암호화)
+POST /api/auth/login                  # 로그인 (JWT 토큰 발급)
+GET  /api/auth/me                     # 내 정보 조회 (토큰 인증 필요)
+```
+
 ### 채용정보 (100세누리)
 ```http
 GET /api/jobs/                        # 채용공고 목록 (title, empType, workPlace 필터)
@@ -121,7 +128,7 @@ GET /api/bsn/                         # 모집공고 목록
 GET /api/bsn/{bsn_id}                 # 모집공고 상세
 ```
 
-### 관심 일자리 (MongoDB)
+### 관심 일자리 (인증 토큰 필요)
 ```http
 POST   /api/users/{user_id}/saved-jobs            # 관심 일자리 저장
 GET    /api/users/{user_id}/saved-jobs            # 관심 일자리 목록 조회
