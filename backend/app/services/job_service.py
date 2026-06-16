@@ -9,14 +9,7 @@
 import httpx
 import xml.etree.ElementTree as ET
 from app.config import SENURI_API_KEY, SENURI_JOB_API_URL
-
-
-def _xml_to_dict(element: ET.Element) -> dict:
-    """XML Element를 dict로 변환하는 내부 헬퍼"""
-    result = {}
-    for child in element:
-        result[child.tag] = child.text
-    return result
+from app.utils.xml_utils import xml_to_dict
 
 
 async def fetch_job_list(
@@ -70,7 +63,7 @@ async def fetch_job_list(
     items = []
     if items_el is not None:
         for item in items_el.findall("item"):
-            items.append(_xml_to_dict(item))
+            items.append(xml_to_dict(item))
 
     return {
         "totalCount": total_count,
@@ -103,4 +96,4 @@ async def fetch_job_info(recrtPblntSn: str) -> dict:
         return {}
 
     item = items_el.find("item")
-    return _xml_to_dict(item)
+    return xml_to_dict(item)

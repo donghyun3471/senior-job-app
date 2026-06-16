@@ -39,10 +39,15 @@ function toJob(s: ServerJob): Job {
     location: `${s.workPlcNm ?? ''} ${s.oranNm ?? ''}`.trim(),
     sido,
     sigungu,
-    pay: s.deadline ?? '',          // 고용형태 (목록엔 급여 정보가 없어 임시로 표시)
-    workDays: s.acptMthd ?? '',        // 접수방법
+    pay: s.emplymShpNm ?? '',       // 고용형태 (정규직, 계약직 등)
+    workDays: s.acptMthd ?? '',     // 접수방법
     ageLimit: '무관',
-    description: `${s.oranNm ?? ''}에서 모집하는 공고입니다. (접수상태: ${s.deadline ?? ''})`,
+    description: [
+      s.oranNm ? `기관: ${s.oranNm}` : '',
+      s.emplymShpNm ? `고용형태: ${s.emplymShpNm}` : '',
+      s.frDd && s.toDd ? `접수기간: ${s.frDd} ~ ${s.toDd}` : '',
+      s.deadline ? `접수상태: ${s.deadline}` : '',
+    ].filter(Boolean).join('\n'),
     sourceUrl: `https://m.work24.go.kr/wk/a/b/1500/empDetailAuthView.do?infoTypeGroup=tb_workinfoworknet&wantedAuthNo=${s.jobId}&infoTypeCd=WORKNET`,
   };
 }
