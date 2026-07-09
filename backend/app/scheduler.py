@@ -48,6 +48,11 @@ def _extract_bsn_id(item: dict) -> str:
         val = item.get(field)
         if val:
             return str(val)
+    # bsnId가 없는 경우 projNo + projYear 조합으로 고유 식별자 생성
+    proj_no = item.get("projNo")
+    proj_year = item.get("projYear")
+    if proj_no and proj_year:
+        return f"{proj_year}_{proj_no}"
     logger.warning(f"[sync_bsn] bsn_id 필드를 찾을 수 없음: {list(item.keys())}")
     return ""
 

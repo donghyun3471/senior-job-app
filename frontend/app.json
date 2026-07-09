@@ -1,0 +1,17 @@
+{
+  "expo": {
+    "name": "senior-job-app",
+    "slug": "senior-job-app",
+    "version": "1.0.0",
+    "ios": {
+      "infoPlist": {
+        "NSAppTransportSecurity": {
+          "NSAllowsArbitraryLoads": true
+        }
+      }
+    },
+    "android": {
+      "usesCleartextTraffic": true
+    }
+  }
+}

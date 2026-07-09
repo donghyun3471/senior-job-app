@@ -10,6 +10,7 @@ import {
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
 import type { SearchStackParamList } from "../navigation/AppNavigator";
 import { SIDO_LIST, SIGUNGU_MAP } from "../data/jobs";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 type Props = NativeStackScreenProps<SearchStackParamList, "Search">;
 
@@ -26,7 +27,7 @@ export default function SearchScreen({ navigation }: Props) {
   };
 
   return (
-    <View style={styles.wrapper}>
+    <SafeAreaView style={styles.wrapper} edges={["top"]}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>공고 검색</Text>
       </View>
@@ -34,72 +35,71 @@ export default function SearchScreen({ navigation }: Props) {
         style={styles.container}
         contentContainerStyle={{ padding: 16 }}
       >
-
-      {/* 검색창 */}
-      <View style={styles.searchRow}>
-        <TextInput
-          style={styles.search}
-          placeholder="직종이나 지역을 입력하세요"
-          placeholderTextColor="#999"
-          value={keyword}
-          onChangeText={setKeyword}
-          onSubmitEditing={onSearch}
-          returnKeyType="search"
-        />
-        <TouchableOpacity style={styles.searchBtn} onPress={onSearch}>
-          <Text style={styles.searchBtnText}>검색</Text>
-        </TouchableOpacity>
-      </View>
-
-      {/* 지역 선택 */}
-      <Text style={styles.label}>지역으로 찾기</Text>
-      <View style={styles.grid}>
-        {(showAllRegions ? SIDO_LIST : SIDO_LIST.slice(0, 4)).map((s) => (
-          <TouchableOpacity
-            key={s}
-            style={[styles.cell, sido === s && styles.cellActive]}
-            onPress={() => {
-              if (s === "전체") {
-                navigation.navigate("JobList", {});
-              } else {
-                setSido(sido === s ? "전체" : s);
-              }
-            }}
-          >
-            <Text
-              style={[styles.cellText, sido === s && styles.cellTextActive]}
-            >
-              {s}
-            </Text>
+        {/* 검색창 */}
+        <View style={styles.searchRow}>
+          <TextInput
+            style={styles.search}
+            placeholder="직종이나 지역을 입력하세요"
+            placeholderTextColor="#999"
+            value={keyword}
+            onChangeText={setKeyword}
+            onSubmitEditing={onSearch}
+            returnKeyType="search"
+          />
+          <TouchableOpacity style={styles.searchBtn} onPress={onSearch}>
+            <Text style={styles.searchBtnText}>검색</Text>
           </TouchableOpacity>
-        ))}
-      </View>
-      <TouchableOpacity
-        style={styles.moreButton}
-        onPress={() => setShowAllRegions(!showAllRegions)}
-      >
-        <Text style={styles.moreText}>
-          {showAllRegions ? "접기 ▲" : "더보기 ▼"}
-        </Text>
-      </TouchableOpacity>
+        </View>
 
-      {sigunguList.length > 0 && (
+        {/* 지역 선택 */}
+        <Text style={styles.label}>지역으로 찾기</Text>
         <View style={styles.grid}>
-          {sigunguList.map((g) => (
+          {(showAllRegions ? SIDO_LIST : SIDO_LIST.slice(0, 4)).map((s) => (
             <TouchableOpacity
-              key={g}
-              style={styles.cellSub}
-              onPress={() =>
-                navigation.navigate("JobList", { sido, sigungu: g })
-              }
+              key={s}
+              style={[styles.cell, sido === s && styles.cellActive]}
+              onPress={() => {
+                if (s === "전체") {
+                  navigation.navigate("JobList", {});
+                } else {
+                  setSido(sido === s ? "전체" : s);
+                }
+              }}
             >
-              <Text style={styles.cellSubText}>{g}</Text>
+              <Text
+                style={[styles.cellText, sido === s && styles.cellTextActive]}
+              >
+                {s}
+              </Text>
             </TouchableOpacity>
           ))}
         </View>
-      )}
+        <TouchableOpacity
+          style={styles.moreButton}
+          onPress={() => setShowAllRegions(!showAllRegions)}
+        >
+          <Text style={styles.moreText}>
+            {showAllRegions ? "접기 ▲" : "더보기 ▼"}
+          </Text>
+        </TouchableOpacity>
+
+        {sigunguList.length > 0 && (
+          <View style={styles.grid}>
+            {sigunguList.map((g) => (
+              <TouchableOpacity
+                key={g}
+                style={styles.cellSub}
+                onPress={() =>
+                  navigation.navigate("JobList", { sido, sigungu: g })
+                }
+              >
+                <Text style={styles.cellSubText}>{g}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
       </ScrollView>
-    </View>
+    </SafeAreaView>
   );
 }
 

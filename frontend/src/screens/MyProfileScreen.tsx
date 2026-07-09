@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { View, Text, StyleSheet, TouchableOpacity, Alert } from "react-native";
 import { useAuth } from "../context/AuthContext";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function MyProfileScreen({ navigation }: { navigation: any }) {
   const { user, isLoggedIn, logout: authLogout } = useAuth();
@@ -12,11 +13,14 @@ export default function MyProfileScreen({ navigation }: { navigation: any }) {
 
   if (!isLoggedIn) {
     return (
-      <View style={styles.centerContainer}>
+      <SafeAreaView style={styles.centerContainer} edges={["top"]}>
         <Text style={styles.lockIcon}>🔒</Text>
-        <Text style={styles.noLoginText}>내 정보 조회를 위해{"\n"}로그인이 필요합니다.</Text>
+        <Text style={styles.noLoginText}>
+          내 정보 조회를 위해{"\n"}로그인이 필요합니다.
+        </Text>
         <Text style={styles.noLoginSubText}>
-          회원으로 가입하시면 나의 맞춤 일자리 관리 및{"\n"}찜하기 기능을 사용할 수 있습니다.
+          회원으로 가입하시면 나의 맞춤 일자리 관리 및{"\n"}찜하기 기능을 사용할
+          수 있습니다.
         </Text>
         <TouchableOpacity
           style={styles.loginBtn}
@@ -24,19 +28,21 @@ export default function MyProfileScreen({ navigation }: { navigation: any }) {
         >
           <Text style={styles.loginBtnText}>로그인하러 가기</Text>
         </TouchableOpacity>
-      </View>
+      </SafeAreaView>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container} edges={["top"]}>
       <View style={styles.header}>
         <Text style={styles.headerTitle}>내 정보</Text>
       </View>
 
       <View style={styles.profileCard}>
         <View style={styles.avatarContainer}>
-          <Text style={styles.avatarText}>{user?.name?.slice(0, 1) ?? "👤"}</Text>
+          <Text style={styles.avatarText}>
+            {user?.name?.slice(0, 1) ?? "👤"}
+          </Text>
         </View>
         <Text style={styles.userName}>{user?.name} 님</Text>
         <Text style={styles.userId}>아이디: {user?.username}</Text>
@@ -45,18 +51,22 @@ export default function MyProfileScreen({ navigation }: { navigation: any }) {
       <View style={styles.infoList}>
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>나이</Text>
-          <Text style={styles.infoValue}>{user?.age ? `${user.age}세` : "정보 없음"}</Text>
+          <Text style={styles.infoValue}>
+            {user?.age ? `${user.age}세` : "정보 없음"}
+          </Text>
         </View>
         <View style={styles.infoRow}>
           <Text style={styles.infoLabel}>선호 근무지</Text>
-          <Text style={styles.infoValue}>{user?.region ?? "설정되지 않음"}</Text>
+          <Text style={styles.infoValue}>
+            {user?.region ?? "설정되지 않음"}
+          </Text>
         </View>
       </View>
 
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
         <Text style={styles.logoutBtnText}>로그아웃</Text>
       </TouchableOpacity>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -87,9 +97,20 @@ const styles = StyleSheet.create({
     marginBottom: 16,
   },
   avatarText: { fontSize: 36, color: "#fff", fontWeight: "bold" },
-  userName: { fontSize: 24, fontWeight: "bold", color: "#222", marginBottom: 6 },
+  userName: {
+    fontSize: 24,
+    fontWeight: "bold",
+    color: "#222",
+    marginBottom: 6,
+  },
   userId: { fontSize: 17, color: "#888" },
-  infoList: { backgroundColor: "#fff", marginTop: 16, borderTopWidth: 1, borderBottomWidth: 1, borderColor: "#e0e0e0" },
+  infoList: {
+    backgroundColor: "#fff",
+    marginTop: 16,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: "#e0e0e0",
+  },
   infoRow: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -121,8 +142,20 @@ const styles = StyleSheet.create({
     gap: 16,
   },
   lockIcon: { fontSize: 60, marginBottom: 12 },
-  noLoginText: { fontSize: 22, fontWeight: "bold", color: "#222", textAlign: "center", lineHeight: 30 },
-  noLoginSubText: { fontSize: 16, color: "#888", textAlign: "center", lineHeight: 22, marginBottom: 16 },
+  noLoginText: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: "#222",
+    textAlign: "center",
+    lineHeight: 30,
+  },
+  noLoginSubText: {
+    fontSize: 16,
+    color: "#888",
+    textAlign: "center",
+    lineHeight: 22,
+    marginBottom: 16,
+  },
   loginBtn: {
     backgroundColor: "#1976d2",
     paddingHorizontal: 32,
